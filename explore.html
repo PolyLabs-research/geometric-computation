@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geometric computation · PolyLabs Research</title>
+<style>
+:root{color-scheme:dark;--ink:#0b182b;--paper:#f4f8ff;--sub:#b8c9df;--mint:#58e2ca;--gold:#ffcc71;--pink:#ff8796;--grid:#334863;--blue:#8cbaff;--plate:#132942}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--paper);font:17px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:1110px;margin:auto;padding:30px 4vw 50px}
+header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header{justify-content:space-between;color:var(--sub);font-size:14px}
+a{color:var(--mint);text-underline-offset:4px}
+.brand{font-size:13px;color:var(--mint);letter-spacing:.15em;font-weight:750;text-transform:uppercase}
+h1{font-size:clamp(32px,5.5vw,58px);line-height:1.09;letter-spacing:-.045em;margin:38px 0 25px}
+h2{font-size:clamp(23px,3vw,31px);letter-spacing:-.025em;line-height:1.23;margin:0 0 12px}
+h3{font-size:18px;margin:20px 0 8px}
+p{color:var(--sub);margin:10px 0 17px}
+strong{color:var(--paper)}
+button,select{font:inherit;font-weight:600;font-size:15px;padding:9px 13px;border:1px solid var(--grid);color:var(--paper);background:var(--plate);border-radius:9px;min-height:44px;cursor:pointer}
+button:hover,select:hover{border-color:var(--mint)}
+button[aria-pressed=true]{color:var(--ink);background:var(--mint);border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+section{border-top:1px solid var(--grid);padding-top:30px;margin:24px 0 16px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:4%}
+.figure{padding:20px;background:#0e2037;border:1px solid var(--grid);border-radius:18px}
+.readout{min-height:72px;border-left:3px solid var(--mint);padding-left:15px;margin:24px 0 16px}
+small,.small{color:var(--sub);font-size:14px}
+label{display:inline-flex;align-items:center;gap:8px}
+input{accent-color:var(--mint);cursor:pointer;min-height:22px}
+input[type=range]{width:100%}
+#settings{margin:14px 0}
+#reverse{margin:0 0 8px}
+#route{font-weight:600;color:var(--mint)}
+#plot{width:100%;display:block;margin:22px 0 15px}
+#legend{justify-content:center}
+#legend button{background:transparent;font-variant-numeric:tabular-nums}
+#legend button[aria-pressed=true]{border-color:currentColor}
+#matrix{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;text-align:center;gap:8px}
+.stack{height:192px;display:flex;flex-direction:column-reverse;gap:2px;margin:8px auto 12px;max-width:62px}
+.stack i{flex:1;border-radius:2px}
+#matrix b{display:block;margin-top:8px}
+.c0{color:var(--mint)}.c1{color:var(--blue)}.c2{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:center}
+td,th{padding:10px 5px;border-bottom:1px solid var(--grid)}
+th{font-size:14px;color:var(--sub)}
+td:first-child{text-align:left}
+#options{margin:18px 0 10px}
+[hidden]{display:none!important}
+@media(max-width:780px){main{padding:22px 5vw}.split{grid-template-columns:1fr;gap:20px}.figure{padding:14px}nav{gap:6px}nav button{padding:8px 10px;font-size:14px}select{max-width:100%}h1{margin:24px 0}.stack{height:160px}section{padding-top:20px;margin-top:18px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">PolyLabs Research</span><a href="https://polylabs-research.net/prime-geometry">Related geometry note ↗</a></header>
+<h1>Geometric computation</h1>
+<nav aria-label="Examples">
+<button aria-pressed="true" aria-controls="cycles">01 &nbsp; Cycles</button>
+<button aria-pressed="false" aria-controls="memory">02 &nbsp; Memory</button>
+<button aria-pressed="false" aria-controls="cube">03 &nbsp; Stopping</button>
+</nav>
+<section id="cycles" class="split">
+<div>
+<h2>Will one cycle visit all 400 sites?</h2>
+<p>Set the switches. The rule reads <strong>s</strong> first, then asks for just one more value. Compare its answer with a direct walk through the triangle.</p>
+<select id="family" aria-label="Observation rule">
+<option value="2">Two branches · 8 inputs</option>
+<option value="3">Three branches · 24 inputs</option>
+</select>
+<div class="row" id="settings">
+<button id="s" aria-label="Change s">s = 1</button>
+<button id="x" aria-label="Change x">x = 0</button>
+<button id="y" aria-label="Change y">y = 0</button>
+<button id="z" aria-label="Change z" hidden>z = 0</button>
+</div>
+<label id="reverse" hidden><input type="checkbox" id="flipped">Reverse the triple’s orientation</label>
+<div class="readout" aria-live="polite"><div id="route"></div><div id="result"></div></div>
+<button id="failure">Try a case where the rule fails</button>
+<p class="small" id="hint">Try changing x, then y. With s = 1 only y decides the answer.</p>
+</div>
+<div class="figure">
+<div class="brand" id="count"></div>
+<svg id="plot" viewBox="-6 -6 392 202" role="img" aria-label="Cycle membership on the 400 sites"></svg>
+<div id="legend" class="row" aria-label="Highlight a cycle"></div>
+<p class="small">Each mark is a site (i, j). Read j across and i upwards. Select a cycle length to isolate its sites. Select it again to restore all cycles.</p>
+</div>
+</section>
+<section id="memory" class="split" hidden>
+<div>
+<h2>Can a comparison survive a read?</h2>
+<p>Two bits set the counts of sixteen pieces. Different bits let a value through. Equal bits block it. Change the value and compare the first and last columns.</p>
+<div class="row"><button id="a" aria-label="Change first bit">X = 1</button><button id="b" aria-label="Change second bit">Y = 0</button></div>
+<h3><label for="value">Input value &nbsp; <output id="amount" for="value">3</output></label></h3>
+<input id="value" type="range" min="0" max="4" step="1" value="3">
+<div class="readout" id="outputs" aria-live="polite"></div>
+<p class="small">Set the value to zero. Even when the third emission is identical in both settings, the fourth tells you which setting was saved.</p>
+</div>
+<div class="figure">
+<div class="row"><b class="c0">Low</b> · <b class="c1">Middle</b> · <b class="c2">High</b></div>
+<p class="small">Counts after each contact</p>
+<div id="matrix"></div>
+<p class="small" id="supply"></p>
+</div>
+</section>
+<section id="cube" class="split" hidden>
+<div>
+<h2>Where would you ask next?</h2>
+<p>Each corner of a cube accepts one or two names. You know <strong>all</strong> names at the four even corners. Two models still fit, with different first switches.</p>
+<p>Choose a remaining corner. The teacher may reply with <strong>any one</strong> valid name. Can you guarantee that you’ll know which switch to read first?</p>
+<div id="options" class="row"></div>
+<div class="readout" id="verdict" aria-live="polite">Choose a corner to compare the two possible replies.</div>
+</div>
+<div class="figure">
+<table>
+<thead><tr><th>Corner</th><th>Switch 1 first</th><th>Switch 2 first</th></tr></thead>
+<tbody id="known"></tbody>
+</table>
+<p class="small">The four known corners form a tetrahedron. The only double answer is at 000. Its opposite corner is 111.</p>
+</div>
+</section>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const controls = document.querySelectorAll('nav button');
+controls.forEach(button => button.onclick = () => {
+  for (const item of controls) {
+    el(item.getAttribute('aria-controls')).hidden = item !== button;
+    item.setAttribute('aria-pressed', item === button);
+  }
+});
+
+// A site is encoded by 100*i + j. Build both first returns directly.
+const sites = [];
+for (let i=0; i<=19; i++) for (let j=i; j<=38-i; j++) sites.push(100*i+j);
+function section(n) {
+  return new Map(sites.map(site => {
+    const counts = Array(n+1).fill(0);
+    counts[0]++;
+    counts[Math.floor(site/100)]++;
+    counts[site%100]++;
+    let free = n - Math.floor(site/100) - site%100;
+    do {
+      for (let i=0; i<n; i++) {
+        const delta = Math.min(free, counts[i]) - counts[i+1];
+        free -= delta;
+        counts[i] -= delta;
+        counts[i+1] += delta;
+      }
+    } while (!counts[0] || n-free>38);
+    counts[0]--;
+    const pair = counts.flatMap((c,k) => Array(c).fill(k));
+    return [site, 100*pair[0]+pair[1]];
+  }));
+}
+const invert = map => new Map([...map].map(([a,b]) => [b,a]));
+const black = section(38), back = invert(black);
+const white = new Map([...section(41)].map(([p,q]) => [p,back.get(q)]));
+function orbits(k, bits, reverse) {
+  const [s,x,y,z] = bits;
+  const d = new Map(sites.map(i => [i,i]));
+  function swap(a,b) { d.set(a,b); d.set(b,a); }
+  if (k === 2) {
+    swap(22,33);
+    if (s) swap(3,14);
+    if (x) swap(2,24);
+  } else {
+    swap(3,36);
+    [11,22,33].forEach((v,i) => d.set(v,11*(1+(s+(reverse ? 2 : 1)*i)%3)));
+    if (x) swap(17,28);
+    if (y) swap(12,34);
+  }
+  if (k===2 ? y : z) swap(4,15);
+  const inv = invert(d), seen = new Set(), parts = [];
+  for (const start of sites) {
+    if (seen.has(start)) continue;
+    const part = [];
+    let p = start;
+    while (!seen.has(p)) {
+      seen.add(p);
+      part.push(p);
+      p = black.get(d.get(white.get(inv.get(p))));
+    }
+    parts.push(part);
+  }
+  return parts.sort((a,b) => b.length-a.length);
+}
+const colors = ['#58e2ca','#ffcc71','#ff8796'];
+const keys = ['s','x','y','z'];
+let state = [1,0,0,0];
+function draw(selected=-1) {
+  const k = +el('family').value, s = state[0], flip = k===3 && el('flipped').checked;
+  el('z').hidden = el('reverse').hidden = k===2;
+  keys.forEach((key,i) => el(key).textContent = key+' = '+state[i]);
+  const parts = orbits(k,state,flip);
+  const predicted = state[1+s] ^ Number(s===2), actual = Number(parts.length===1);
+  el('route').textContent = 'Read s = '+s+' → return '+['x','y','1 − z'][s]+' = '+predicted;
+  el('result').textContent = (actual===predicted ? 'Correct. ' : 'Prediction fails. ') +
+    (actual ? 'One cycle visits every site.' : 'The sites split into '+parts.length+' cycles.');
+  el('hint').textContent = flip ? 'The reversed matching preserves the visible inputs. The learned rule now gets 14 of 24 cases right.' :
+    'With s = '+s+', only '+keys[1+s]+' decides the answer. Other switches may still change the cycle lengths.';
+  el('count').textContent = parts.length+(actual ? ' cycle' : ' cycles')+'   /   400 sites';
+  el('plot').setAttribute('aria-label','Cycle lengths '+parts.map(p => p.length).join(', '));
+  el('plot').replaceChildren();
+  el('legend').replaceChildren();
+  parts.forEach((part,j) => {
+    const group = document.createElementNS('http://www.w3.org/2000/svg','g');
+    group.setAttribute('fill',colors[j]);
+    group.setAttribute('opacity',selected<0 || j===selected ? 1 : 0.11);
+    for (const site of part) {
+      const x = 10*(site%100), y = 190-10*Math.floor(site/100);
+      const mark = document.createElementNS(group.namespaceURI,'path');
+      mark.setAttribute('d','M'+x+' '+y+['m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0','m-3.4-3.4h6.8v6.8h-6.8z','m0-4.5 4.5 4.5-4.5 4.5-4.5-4.5z'][j]);
+      group.append(mark);
+    }
+    el('plot').append(group);
+    const b = document.createElement('button');
+    b.textContent = ['● ','■ ','◆ '][j]+part.length;
+    b.style.color = colors[j];
+    b.setAttribute('aria-pressed',j===selected);
+    b.onclick = () => { draw(j===selected ? -1 : j); el('legend').children[j].focus(); };
+    el('legend').append(b);
+  });
+}
+keys.forEach((key,i) => el(key).onclick = () => {
+  state[i] = (state[i]+1)%(i===0 ? +el('family').value : 2);
+  draw();
+});
+el('family').onchange = () => { state[0] %= +el('family').value; el('flipped').checked=false; draw(); };
+el('flipped').onchange = () => draw();
+el('failure').onclick = () => {
+  state = [0,0,0,1]; el('family').value='3'; el('flipped').checked=true; draw();
+};
+draw();
+
+let bits = [1,0];
+function memory() {
+  const [x,y] = bits, z = +el('value').value;
+  el('a').textContent = 'X = '+x;
+  el('b').textContent = 'Y = '+y;
+  el('amount').textContent = z;
+  let counts = [8,0,8];
+  function contact(free) {
+    for (let i=0; i<2; i++) {
+      const d = Math.min(free,counts[i])-counts[i+1];
+      free -= d;
+      counts[i] -= d;
+      counts[i+1] += d;
+    }
+    return free;
+  }
+  [0,8*x,12*y,4,4].forEach(contact);
+  const start = counts.join(', '), supply = [4+z,0,4,4], out = [];
+  el('matrix').replaceChildren();
+  for (let j=0; j<=4; j++) {
+    if (j) out.push(contact(supply[j-1]));
+    const col = document.createElement('div');
+    col.textContent = j || 'Start';
+    const stack = document.createElement('div');
+    stack.className = 'stack';
+    stack.setAttribute('role','img');
+    stack.setAttribute('aria-label','Low, middle, high counts '+counts.join(', '));
+    counts.forEach((n,i) => {
+      for (let k=0; k<n; k++) {
+        const block = document.createElement('i');
+        block.style.background = [colors[0],'#8cbaff',colors[1]][i];
+        stack.append(block);
+      }
+    });
+    const label = document.createElement('b');
+    label.textContent = j ? out[j-1] : 'Out';
+    col.append(stack,label);
+    el('matrix').append(col);
+  }
+  el('outputs').textContent = (x===y ? 'Block' : 'Pass')+' · Answer '+out[2]+' · Copy '+out[3]+
+    '. The counts start at ('+start+') and return to ('+counts.join(', ')+').';
+  el('supply').textContent = 'Incoming amounts in order are '+supply.join(', ')+'.';
+}
+['a','b'].forEach((id,i) => el(id).onclick = () => { bits[i] ^= 1; memory(); });
+el('value').oninput = memory;
+memory();
+
+// The two exhaustive completions of the five-name example in check.py.
+const tables = [['ac','a','bc','b','c','d','c','d'], ['ac','a','c','b','cd','d','c','b']];
+function reveal(q) {
+  el('known').replaceChildren();
+  for (const i of [0,3,5,6,q]) {
+    if (i === undefined) continue;
+    const r = el('known').insertRow();
+    if (i===q) r.className = 'c2';
+    for (const text of [i.toString(2).padStart(3,'0'), ...tables.map(t=>t[i])]) r.insertCell().textContent=text;
+  }
+  if (q===undefined) return;
+  const common = [...tables[0][q]].find(c => tables[1][q].includes(c));
+  el('verdict').textContent = common ? 'Both models allow '+common+'. That reply would leave the first switch undecided.' :
+    'Guaranteed. A reply of d selects switch 1, and b selects switch 2.';
+  for (const b of el('options').children) b.setAttribute('aria-pressed',parseInt(b.textContent,2)===q);
+}
+for (const q of [1,2,4,7]) {
+  const b = document.createElement('button');
+  b.textContent = q.toString(2).padStart(3,'0');
+  b.setAttribute('aria-pressed','false');
+  b.onclick = () => reveal(q);
+  el('options').append(b);
+}
+reveal();
+</script>
+</body>
+</html>

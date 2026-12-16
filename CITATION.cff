@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this version when using these examples."
+title: "Geometric computation"
+type: software
+authors:
+  - name: PolyLabs Research
+repository-code: "https://github.com/PolyLabs-research/geometric-computation"
+url: "https://github.com/PolyLabs-research/geometric-computation"
+version: "0.1.0"
+date-released: "2026-12-16"
+abstract: "Finite experiments on adaptive observation, reversible memory and stopping rules with executable checks and interactive diagrams."
