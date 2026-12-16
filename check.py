@@ -4,6 +4,7 @@ from collections import Counter
 from fractions import Fraction
 from itertools import combinations, permutations, product
 
+from costs import compare_costs, tree_cost
 from inference import fit, fixed_cost, observations, predict, separates
 from walks import SITES, compare, examples, exchange, orbits, read, rotations
 
@@ -69,6 +70,41 @@ def policies():
             print(f'Control    {correct}/24 correct under reversed orientation')
 
 
+def observation_costs():
+    for k, mean in [(2, Fraction(5, 2)), (3, Fraction(3))]:
+        rows = examples(k)
+        unit = [1] * (k+1)
+        # Check every fixed order against the independent row-by-row verifier.
+        for order in permutations(range(k+1)):
+            assert tree_cost(rows, unit, order) == fixed_cost(rows, order)[0]
+        fixed, _, fitted, optimal = compare_costs(rows, unit)
+        assert (fixed, fitted, optimal) == (mean, 2, 2)
+
+    rows = examples(2)
+    assert compare_costs(rows, [2, 1, 1]) == (3, (1, 2, 0), 3, 3)
+    assert compare_costs(rows, [10, 1, 1]) == (7, (1, 2, 0), 11, 7)
+    assert compare_costs(rows, [0, 0, 0]) == (0, (0, 1, 2), 0, 0)
+    rows = examples(3)
+    fixed, order, fitted, optimal = compare_costs(rows, [10, 1, 1, 1])
+    assert order == (1, 2, 3, 0)
+    assert (fixed, fitted, optimal) == (Fraction(21, 2), 11, Fraction(61, 6))
+    assert (fixed*12000, fitted*12000, optimal*12000) == (126000, 132000, 122000)
+    # Verify the worked tree in METHODS.md independently of the optimiser.
+    counts = Counter()
+    for (s, x, y, z), label in rows.items():
+        if x == y == 1-z:
+            answer, price = x, 3
+        elif x != y and s != 2:
+            answer, price = (x, y)[s], 12
+        else:
+            answer, price = (x, y, 1-z)[s], 13
+        assert answer == label
+        counts[price] += 1
+    assert counts == {3: 6, 12: 8, 13: 10}
+    assert sum(counts.elements()) == optimal * len(rows)
+    print('Read costs  30 fixed orders, equal costs, ties and expensive selectors passed')
+
+
 def stopping():
     for parity in (0, 1):
         seen, groups = observations(parity)
@@ -100,4 +136,5 @@ if __name__ == '__main__':
         raise SystemExit('Run without -O so assertions are enabled.')
     memory()
     policies()
+    observation_costs()
     stopping()

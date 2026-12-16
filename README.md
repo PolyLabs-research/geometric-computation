@@ -4,11 +4,15 @@
 
 Can you tell whether a walk visits all **400 sites** in a single cycle by looking at just **two switches**?
 
+Yes, in both families of walks studied here. **The first switch tells you which other switch matters.** With equally likely inputs, that saves **20%** of the reads in one experiment and **33⅓%** in the other, compared with the best fixed order allowed to stop early. An ordinary decision tree matches both results.
+
+[Try changing a switch](https://polylabs-research.net/geometric-computation#cycles) · [See when fewer reads cost more](#when-do-fewer-reads-cost-more) · [Check the limits of the rule](METHODS.md#an-indistinguishable-pair)
+
 [![Two triangular arrays of 400 sites. Changing y from zero to one joins three cycles of lengths 213, 117 and 70 into one cycle of length 400.](figures/cycles.svg)](METHODS.md#the-400-sites)
 
 Each mark is a site. Marks with the same shape belong to the same cycle. The walk on the left returns to its starting point before visiting the other two groups. On the right, changing one switch joins all three.
 
-This is a collection of finite experiments from PolyLabs Research. We study how a system can choose its next observation, retain a result and recognise when it has enough evidence. The examples are separate constructions. The research is ongoing.
+We can check **every switch combination** by tracing the cycles on all 400 sites. That gives us a way to test whether a learner can recover the rule from incomplete examples. Two separate experiments show how to [retain a comparison](#can-we-reuse-a-comparison) and [recognise when to stop asking](#when-can-we-stop-asking).
 
 ## Which switch should we read?
 
@@ -28,6 +32,28 @@ We gave a learner labelled examples and the assumption that two readings suffice
 All inputs have equal weight. Even a fixed order can stop as soon as the answer is certain. These figures count observations. They say nothing about elapsed time or the cost of training.
 
 **Where the rule breaks.** Reverse one part of the second construction while keeping the visible switches unchanged. The same rule gets just **14 of 24** answers right. [See two walks with identical readings and opposite answers.](METHODS.md#an-indistinguishable-pair)
+
+## When do fewer reads cost more?
+
+Imagine a device with two local readings, `x` and `y`. A remote lookup, `s`, tells you which one to use. If the two readings agree, you can skip the lookup. How expensive would the lookup have to be for it to make sense to read both local values first?
+
+Give each local read a cost of one unit. With equally likely inputs, the two strategies tie when the lookup costs **two units**. Above that, reading both local values first is cheaper on average.
+
+Try the same question with three branches. From a checkout of `main`, run the following commands with Python 3.10 or later.
+
+```sh
+python3 costs.py
+python3 costs.py --costs 10 1 1 1
+```
+
+| Cost per read in order `s x y z` | Best fixed order | Fitted two-read rule | Best decision tree |
+| --- | ---: | ---: | ---: |
+| `1 1 1 1` | 36,000 | 24,000 | 24,000 |
+| `10 1 1 1` | 126,000 | 132,000 | 122,000 |
+
+These are expected observation costs for **12,000 decisions** with the same 24 equally likely inputs. All three strategies return the correct answer on every input. The last column allows the next question to depend on every answer so far. The calculator uses the complete table to find the cheapest such tree. It excludes training, computation and network latency.
+
+[Work through the 122,000-unit result](METHODS.md#pricing-the-observations) or run `python3 costs.py --help` to change the costs, branch count or number of decisions.
 
 ## Can we reuse a comparison?
 
@@ -59,13 +85,13 @@ This research now has its own home in [**Quantum Geometry**](https://github.com/
 
 ## Reproduce the results
 
-Download [the three interactive examples](https://github.com/PolyLabs-research/geometric-computation/releases/download/v0.2.0/explore.html) and open the file in a browser. It works offline. To check these experiments and redraw their four figures, use Python 3.10 or later. Both scripts use only the standard library.
+Download [the three interactive examples from v0.2.0](https://github.com/PolyLabs-research/geometric-computation/releases/download/v0.2.0/explore.html) and open the file in a browser. It works offline. To check the current experiments and redraw their four figures, use Python 3.10 or later from the repository root. The scripts use only the standard library.
 
 ```sh
 python3 check.py
 python3 figures.py
 ```
 
-[Walks and exchanges](walks.py) · [Learning and cube models](inference.py) · [Verification](check.py) · [Figure generator](figures.py)
+[Walks and exchanges](walks.py) · [Learning and cube models](inference.py) · [Observation costs](costs.py) · [Verification](check.py) · [Figure generator](figures.py)
 
 For the earlier geometry behind the exchange rule, see [the illustrated PolyLabs note](https://polylabs-research.net/prime-geometry) and its [companion repository](https://github.com/PolyLabs-research/prime-geometry).

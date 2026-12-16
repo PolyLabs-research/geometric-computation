@@ -59,6 +59,23 @@ For each omitted example the verifier fits afresh. It checks that the resulting 
 
 Every possible value of every single column occurs with both labels. One observation therefore never suffices. The fitted rules always use two, which is optimal in this observation model. The savings against the best fixed mean are 1 − 2/2.5 = 20% and 1 − 2/3 = 33⅓%. No cost is assigned to fitting, computing a permutation or storing a rule.
 
+### Pricing the observations
+
+[The calculator](costs.py) assigns a non-negative integer cost to each switch. It reconstructs the cycle labels from the walks. All rows have equal weight. The learner fits its two-read rule from the labelled examples without seeing the costs. The other strategies can use the costs when choosing a reading order.
+
+For two branches let the price of `s` be `c` and the prices of `x` and `y` be one each. Reading `s` first costs `c + 1`. Reading `x` and `y` first costs `2 + c/2` on average because they agree on four of the eight rows. The lines cross at `c = 2`.
+
+For three branches, try `python3 costs.py --costs 10 1 1 1`. The candidate answers are `x`, `y` and `1 − z`. One way to attain the minimum starts by reading `x` and `y`.
+
+* **They agree on 12 rows.** Read `z`. If all three answers agree, stop. Otherwise read `s`. Six rows cost 3 units each and six cost 13, for a total of 96.
+* **They differ on 12 rows.** Read `s`. Only the four rows where `s = 2` require `z`. Eight rows cost 12 units each and four cost 13, for a total of 148.
+
+That gives `(96 + 148) / 24 = 61/6` units per decision, or **122,000 units for 12,000 decisions**. The best fixed order reads `x y z s` and skips `s` on six rows, for a mean of `3 + 10 × 18/24 = 10.5`. The fitted rule always pays 11.
+
+**Why is 61/6 the minimum?** At a node where all compatible rows have the same label, the remaining cost is zero. Otherwise a correct tree must read another switch. For each unread switch, charge its price once for every compatible row, partition the rows by the observed value, then add the minimum total for each child. Take the smallest sum. Each child has one fewer switch available, so induction gives the minimum over all deterministic trees. With a fixed order, only its next switch is eligible at each step.
+
+This comparison gives the optimiser the entire labelled table. It measures observation cost inside the specified examples. It does not test learning on unseen workloads or predict wall-clock performance.
+
 ### An indistinguishable pair
 
 Replace the shift on the triple with the reversed matching i ↦ (s − i) modulo 3. Both versions send index zero to s. An observer restricted to the four columns cannot detect the change.
