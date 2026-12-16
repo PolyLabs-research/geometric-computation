@@ -6,6 +6,6 @@ authors:
   - name: PolyLabs Research
 repository-code: "https://github.com/PolyLabs-research/geometric-computation"
 url: "https://github.com/PolyLabs-research/geometric-computation"
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-16"
-abstract: "Finite experiments on adaptive observation, reversible memory and stopping rules with executable checks and interactive diagrams."
+abstract: "Finite experiments on adaptive observation, reversible memory, stopping rules and the limits of classical simulations of qubit measurements."

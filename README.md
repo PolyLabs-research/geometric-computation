@@ -1,6 +1,6 @@
 # Geometric computation
 
-[**Download the interactive examples**](https://github.com/PolyLabs-research/geometric-computation/releases/download/v0.1.0/explore.html) · [Methods and proofs](METHODS.md) · [Run the checks](#reproduce-the-results) · [PolyLabs Research](https://polylabs-research.net/)
+[**Interactive site**](https://polylabs-research.net/geometric-computation) · [**Quantum results**](https://polylabs-research.net/geometric-computation#quantum) · [Methods and proofs](METHODS.md) · [Run the checks](#reproduce-the-results) · [PolyLabs Research](https://polylabs-research.net/)
 
 Can you tell whether a walk visits all **400 sites** in a single cycle by looking at just **two switches**?
 
@@ -53,13 +53,25 @@ Across the [defined family of 1,296 models](METHODS.md#knowing-when-to-stop), co
 | 5 | 2 | Ask opposite the corner with two names. |
 | 4 | 6 | Ask at any two distinct unseen corners. |
 
+## How far can three switches imitate a qubit?
+
+Choose a switch position at random and compare two corners. The probability that they agree matches a qubit test for the eight directions on the cube. To model repeatable binary measurements, we also need a fresh position for each test and a rule for updating all three switches.
+
+[![Six shared records match a singlet on the cube. Mixing the four corners of a face gives a CHSH score of 2. A sharp measurement requires 2.488034.](figures/quantum.svg)](QUANTUM.md#the-bell-boundary)
+
+Two classical readers can reproduce the singlet probabilities for **36 pairs of settings** by sharing a position and opposite signs. One extra sharp measurement puts the singlet prediction beyond the reach of that model. The predicted CHSH score is **2.488034**, above the local bound of 2. These are calculations of ideal probabilities. No physical qubits were used.
+
+[Read the argument and its limits](QUANTUM.md) · [Download the quantum examples](https://github.com/PolyLabs-research/geometric-computation/releases/download/v0.2.0/quantum.html) · [Check the counts and amplitudes](quantum.py)
+
 ## Reproduce the results
 
-Open [explore.html](explore.html) locally in a browser. It works offline and needs no installation. To check all three experiments and redraw the four figures, run these commands with Python 3.10 or later. Both use only the standard library.
+Download [the original examples](https://github.com/PolyLabs-research/geometric-computation/releases/download/v0.2.0/explore.html) or [the quantum comparisons](https://github.com/PolyLabs-research/geometric-computation/releases/download/v0.2.0/quantum.html) and open the file in a browser. Both work offline. To check the experiments and redraw all five figures, use Python 3.10 or later. The scripts use only the standard library.
 
 ```sh
 python3 check.py
+python3 quantum.py
 python3 figures.py
+python3 quantum_figure.py
 ```
 
 [Walks and exchanges](walks.py) · [Learning and cube models](inference.py) · [Verification](check.py) · [Figure generator](figures.py)
