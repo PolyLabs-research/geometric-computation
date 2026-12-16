@@ -1,6 +1,8 @@
 # How far can three switches imitate a qubit?
 
-[Interactive examples](https://polylabs-research.net/geometric-computation#quantum) · [Offline copy](https://github.com/PolyLabs-research/geometric-computation/releases/download/v0.2.0/quantum.html) · [Verification code](quantum.py) · [Geometric computation](README.md)
+This is the original v0.2.0 comparison. See the [Quantum Geometry repository](https://github.com/PolyLabs-research/quantum-geometry) for the current work.
+
+[Interactive examples](https://polylabs-research.net/quantum-geometry) · [Offline copy](https://github.com/PolyLabs-research/geometric-computation/releases/download/v0.2.0/quantum.html) · [Verification code](quantum.py) · [Geometric computation](README.md)
 
 A local classical model can reproduce every joint probability for a particular set of measurements on a singlet. One more sharp measurement changes the conclusion. Both the choice of measurement and the way the readers share information matter.
 
